@@ -8,11 +8,11 @@ web
 
 ## Users
 
-Primary: recruiters and hiring managers deciding whether to shortlist Zulkifli for a frontend or UI/UX role. Secondary: freelance clients deciding whether to commission design or development work. [Confirmed]
+Primary: recruiters and hiring managers deciding whether to shortlist Zulkifli for a fullstack developer role. Secondary: freelance clients deciding whether to commission fullstack web development work. [Confirmed]
 
 ## Product Purpose
 
-Personal portfolio for Zulkifli Firdausi, frontend developer and UI/UX designer based in Indonesia. It shows frontend and UI/UX work so a visitor can judge the person behind it. [Confirmed] Success means the visitor decides to reach out for a role or a commission. [Inferred from the confirmed visitor decisions]
+Personal portfolio for Zulkifli Firdausi, fullstack developer based in Indonesia. It shows fullstack and interactive web work so a visitor can judge the person behind it. [Confirmed] Success means the visitor decides to reach out for a role or a commission. [Inferred from the confirmed visitor decisions]
 
 ## Positioning
 
@@ -32,7 +32,7 @@ A client-routed web portfolio with Home, Projects, Experience, Tech, and Contact
 
 ## Brand Commitments
 
-Name: Zulkifli Firdausi. Role line: "Frontend Developer / UI UX Designer". Based in Indonesia. Motion-led expression. [Confirmed]
+Name: Zulkifli Firdausi. Role line: "Fullstack Developer". Based in Indonesia. Motion-led expression. [Confirmed]
 
 ## Evidence on Hand
 

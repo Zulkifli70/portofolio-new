@@ -168,11 +168,17 @@ export const experiences = [
   },
 ];
 
+export const identity = {
+  name: "Zulkifli Firdausi",
+  role: "Fullstack Developer",
+  location: "Indonesia",
+};
+
 export const about = {
   heading: "About Me",
-  text: "I care about the small details that make a product smoother, from layout rhythm to thoughtful interactions.",
+  text: "I care about the small details that make a product smoother, from system architecture and layout rhythm to thoughtful interactions.",
   short:
-    "Frontend developer turning ideas into responsive interfaces. I care about layout rhythm, small details, and interactions that feel natural.",
+    "Fullstack developer turning ideas into end-to-end, responsive web applications. I care about clean architecture, small details, and interactions that feel natural.",
 };
 
 export const contact = {
