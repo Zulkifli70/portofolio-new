@@ -103,6 +103,53 @@ export const projects = [
       "Roll dice until all match. Click to freeze dice at their current value between rolls.",
     tags: ["React", "JavaScript", "CSS"],
   },
+  {
+    name: "Zulk Quest",
+    image: "/project/opt/zulk.jpg",
+    gallery: [
+      "/public/zulk.png",
+    ],
+    link: "https://zulk-quest.vercel.app/",
+    repo: "https://github.com/Zulkifli70/zulk-quest",
+    status: "Live",
+    features: [
+      "Daily quests with XP rewards (Easy 10, Medium 25, Hard 50)",
+      "Habits with weekly targets +8 XP per check-in",
+      "Big goals broken into steps (+5 XP per step)",
+      "Daily streak motivator (no penalty for breaks)",
+      "Random 'gaul' notifications per action",
+      "Dark/light theme toggle (perikemen)",
+      "Progress bars with tier colors",
+      "LocalStorage + Supabase sync",
+    ],
+    description:
+      "RPG pixel-art productivity app: complete daily quests, build habits, and finish big goals to level up. Track streaks, earn XP, and see progress bars. Dark theme default, light 'perkamen' mode available. Data syncs via localStorage and Supabase.",
+    tags: ["React", "TailwindCSS", "Pixel RPG", "Productivity"],
+  },
+  {
+    name: "Expense Tracker",
+    image: "/project/opt/expense.jpg",
+    gallery: [
+      "/showcase-details/expense-tracker/landing-page.jpg",
+      "/showcase-details/expense-tracker/home.jpg",
+      "/showcase-details/expense-tracker/add-expense.jpg",
+      "/showcase-details/expense-tracker/reports-page.jpg",
+    ],
+    link: "https://zulk-expense.vercel.app/",
+    repo: "https://github.com/Zulkifli70/expense-tracker",
+    status: "Live",
+    features: [
+      "Financial dashboard: balance, spending trends, budget progress",
+      "Add balance, add expense, and budget limit updates",
+      "Transaction list, filter, search, detail, edit, delete, CSV export",
+      "Reports with monthly/quarterly/yearly insights and month-end projection",
+      "In-app notifications for budget milestones and activity",
+      "Demo seed data for realistic sample records",
+    ],
+    description:
+      "Personal finance dashboard to record transactions, monitor monthly budget limits, and view spending insights in one place.",
+    tags: ["Nuxt", "Nuxt UI", "MongoDB", "TypeScript"],
+  },
 ];
 
 export const experiences = [
