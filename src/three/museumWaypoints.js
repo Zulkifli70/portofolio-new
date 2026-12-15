@@ -13,15 +13,19 @@ export const EYE_Y = 1.75;
 export const EXHIBIT_Z_START = -13;
 export const EXHIBIT_Z_STEP = 9.0;
 
-export const ARCHIVE_Z = -58;
-export const CONTACT_Z = -67;
-
 /**
  * Builds the ordered list of museum stations from portfolio projects.
  * Note: exact `progress` (0..1) along the CatmullRomCurve3 is computed by `createCameraRig`
  * so HUD labels, camera position, and quick-jump buttons stay 100% synchronized.
  */
 export function buildMuseumStations(projects) {
+  const archiveZ = EXHIBIT_Z_START - projects.length * EXHIBIT_Z_STEP;
+  const contactZ = archiveZ - EXHIBIT_Z_STEP;
+
+  // Archive side alternates: opposite of the last exhibit's side
+  const lastIdx = projects.length - 1;
+  const archiveSide = lastIdx >= 0 && lastIdx % 2 === 0 ? 1 : -1;
+
   const exhibits = projects.map((project, index) => {
     const side = index % 2 === 0 ? -1 : 1; // -1 = left wall, +1 = right wall
     const z = EXHIBIT_Z_START - index * EXHIBIT_Z_STEP;
@@ -38,14 +42,14 @@ export function buildMuseumStations(projects) {
       project,
       side,
       framePos: [wallX, 2.15, z],
-      // Camera pauses slightly ahead of the frame and angles cleanly toward it
-      camPos: [CORRIDOR_X - side * 0.55, EYE_Y, z + 3.1],
+      // Step toward the selected wall while keeping enough distance to frame it.
+      camPos: [CORRIDOR_X + side * 1.8, EYE_Y, z],
       lookAt: [wallX, 2.05, z],
       progress: 0,
     };
   });
 
-  const archiveWallX = CORRIDOR_X + (CORRIDOR_HALF_W - 0.14);
+  const archiveWallX = CORRIDOR_X + archiveSide * (CORRIDOR_HALF_W - 0.14);
 
   return [
     {
@@ -67,8 +71,8 @@ export function buildMuseumStations(projects) {
       tag: "EXPERIENCE & STACK",
       title: "Archive & Tech Wall",
       description: "Experience at Jalin Mayantara Indonesia and core engineering stack.",
-      camPos: [CORRIDOR_X - 0.65, EYE_Y, ARCHIVE_Z + 3.2],
-      lookAt: [archiveWallX, 2.05, ARCHIVE_Z],
+      camPos: [CORRIDOR_X, EYE_Y, archiveZ],
+      lookAt: [archiveWallX, 2.05, archiveZ],
       progress: 0,
     },
     {
@@ -78,8 +82,8 @@ export function buildMuseumStations(projects) {
       tag: "CONTACT // COLLABORATE",
       title: "Let's Build Together",
       description: "Open for Fullstack Developer roles and freelance commissions.",
-      camPos: [CORRIDOR_X, EYE_Y, CONTACT_Z + 5.2],
-      lookAt: [CORRIDOR_X, 2.05, CONTACT_Z],
+      camPos: [CORRIDOR_X, EYE_Y, contactZ + 5.2],
+      lookAt: [CORRIDOR_X, 2.05, contactZ],
       progress: 1.0,
     },
   ];

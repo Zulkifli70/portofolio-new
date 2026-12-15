@@ -85,25 +85,6 @@ export const projects = [
     tags: ["Next.js", "TypeScript", "TailwindCSS"],
   },
   {
-    name: "Tenzies",
-    image: "/project/opt/tenzies.jpg",
-    gallery: [
-      "/showcase-details/tenzies/home.jpg",
-      "/showcase-details/tenzies/win.jpg",
-    ],
-    link: "https://zulktenzies.netlify.app/",
-    repo: "https://github.com/Zulkifli70/Tenzies",
-    status: "Live",
-    features: [
-      "Roll dice until all match",
-      "Freeze dice between rolls",
-      "Roll counter and win detection",
-    ],
-    description:
-      "Roll dice until all match. Click to freeze dice at their current value between rolls.",
-    tags: ["React", "JavaScript", "CSS"],
-  },
-  {
     name: "Zulk Quest",
     image: "/project/opt/zulk.jpg",
     gallery: [

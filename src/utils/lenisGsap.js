@@ -18,10 +18,10 @@ export function initLenisGsap({ onScroll } = {}) {
   }
 
   const lenis = new Lenis({
-    duration: 1.25,
+    duration: 1.8,
     easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
     smoothWheel: true,
-    wheelMultiplier: 0.9,
+    wheelMultiplier: 0.75,
     touchMultiplier: 1.4,
   });
 

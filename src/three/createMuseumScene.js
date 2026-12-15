@@ -1,7 +1,5 @@
 import * as THREE from "three";
 import {
-  ARCHIVE_Z,
-  CONTACT_Z,
   CORRIDOR_H,
   CORRIDOR_HALF_W,
   CORRIDOR_X,
@@ -59,10 +57,69 @@ function createPlaqueTexture({ eyebrow, title, subtitle, hint, width = 1536, hei
   return tex;
 }
 
+function createMarbleTexture(size = 1024) {
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const ctx = c.getContext("2d");
+
+  ctx.fillStyle = "#ecebe7";
+  ctx.fillRect(0, 0, size, size);
+
+  // soft cloudy variation
+  for (let i = 0; i < 900; i++) {
+    const x = Math.random() * size;
+    const y = Math.random() * size;
+    const r = 20 + Math.random() * 120;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    const v = 200 + Math.floor(Math.random() * 35);
+    g.addColorStop(0, `rgba(${v},${v},${v - 2},0.22)`);
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+
+  // marble veins
+  for (let i = 0; i < 28; i++) {
+    const x0 = Math.random() * size;
+    let x = x0;
+    let y = -40;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    while (y < size + 40) {
+      y += 20 + Math.random() * 45;
+      x += (Math.random() - 0.5) * 90;
+      ctx.lineTo(x + Math.sin(y * 0.01) * 18, y);
+    }
+    const a = 0.06 + Math.random() * 0.12;
+    ctx.strokeStyle = `rgba(70,70,78,${a})`;
+    ctx.lineWidth = 0.6 + Math.random() * 2.2;
+    ctx.stroke();
+
+    // thin highlight vein
+    ctx.strokeStyle = `rgba(120,120,130,${a * 0.45})`;
+    ctx.lineWidth = 0.4 + Math.random() * 0.8;
+    ctx.stroke();
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
 /**
  * Creates the Dark Museum 3D scene, renderer, camera, lights, lobby, corridor, and exhibit meshes.
  */
 export function createMuseumScene(container, { projects, identity }) {
+  const archiveZ = EXHIBIT_Z_START - projects.length * EXHIBIT_Z_STEP;
+  const contactZ = archiveZ - EXHIBIT_Z_STEP;
+
+  // Archive wall alternates sides, opposite of the last exhibit
+  const lastIdx = projects.length - 1;
+  const archiveSide = lastIdx >= 0 && lastIdx % 2 === 0 ? 1 : -1;
+
   const width = container.clientWidth || window.innerWidth;
   const height = container.clientHeight || window.innerHeight;
 
@@ -77,6 +134,7 @@ export function createMuseumScene(container, { projects, identity }) {
     antialias: true,
     powerPreference: "high-performance",
   });
+
   renderer.setSize(width, height);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -101,9 +159,9 @@ export function createMuseumScene(container, { projects, identity }) {
   // Shared materials
   const wallMat = track(
     new THREE.MeshStandardMaterial({
-      color: 0x15151a,
-      roughness: 0.84,
-      metalness: 0.08,
+      color: 0x2f2f35,
+      roughness: 0.82,
+      metalness: 0.06,
     }),
   );
   const pillarMat = track(
@@ -113,11 +171,27 @@ export function createMuseumScene(container, { projects, identity }) {
       metalness: 0.2,
     }),
   );
-  const floorMat = track(
+  const marbleTex = track(createMarbleTexture());
+  const lobbyFloorTex = track(marbleTex.clone());
+  lobbyFloorTex.repeat.set(3, 2);
+  lobbyFloorTex.needsUpdate = true;
+  const lobbyFloorMat = track(
     new THREE.MeshStandardMaterial({
-      color: 0x101014,
-      roughness: 0.34,
-      metalness: 0.38,
+      map: lobbyFloorTex,
+      color: 0xffffff,
+      roughness: 0.16,
+      metalness: 0.06,
+    }),
+  );
+  const corridorFloorTex = track(marbleTex.clone());
+  corridorFloorTex.repeat.set(1.5, 10);
+  corridorFloorTex.needsUpdate = true;
+  const corridorFloorMat = track(
+    new THREE.MeshStandardMaterial({
+      map: corridorFloorTex,
+      color: 0xffffff,
+      roughness: 0.16,
+      metalness: 0.06,
     }),
   );
   const brassMat = track(
@@ -140,11 +214,12 @@ export function createMuseumScene(container, { projects, identity }) {
 
   // 1. LOBBY ROOM (Full-width Hero Wall at z = -4)
   const lobbyFloor = new THREE.Mesh(
-    track(new THREE.PlaneGeometry(24, 16)),
-    floorMat,
+    track(new THREE.PlaneGeometry(24, 10)),
+    lobbyFloorMat,
   );
   lobbyFloor.rotation.x = -Math.PI / 2;
-  lobbyFloor.position.set(0, 0, 2);
+  lobbyFloor.position.set(0, 0, 3);
+  lobbyFloor.receiveShadow = true;
   scene.add(lobbyFloor);
 
   const lobbyWall = new THREE.Mesh(
@@ -181,15 +256,18 @@ export function createMuseumScene(container, { projects, identity }) {
   scene.add(lobbySpot);
 
   // 2. EXHIBITION CORRIDOR (runs along -Z at x = CORRIDOR_X)
-  const corridorLen = Math.abs(CONTACT_Z) + 12;
-  const corridorCenterZ = -corridorLen / 2 + 4;
+  const corridorStartZ = -4;
+  const corridorEndZ = contactZ - 8;
+  const corridorLen = corridorStartZ - corridorEndZ;
+  const corridorCenterZ = (corridorStartZ + corridorEndZ) / 2;
 
   const corridorFloor = new THREE.Mesh(
     track(new THREE.PlaneGeometry(CORRIDOR_HALF_W * 2, corridorLen)),
-    floorMat,
+    corridorFloorMat,
   );
   corridorFloor.rotation.x = -Math.PI / 2;
   corridorFloor.position.set(CORRIDOR_X, 0, corridorCenterZ);
+  corridorFloor.receiveShadow = true;
   scene.add(corridorFloor);
 
   const corridorCeiling = new THREE.Mesh(
@@ -206,6 +284,7 @@ export function createMuseumScene(container, { projects, identity }) {
   );
   leftWall.rotation.y = Math.PI / 2;
   leftWall.position.set(CORRIDOR_X - CORRIDOR_HALF_W, CORRIDOR_H / 2, corridorCenterZ);
+  leftWall.receiveShadow = true;
   scene.add(leftWall);
 
   const rightWall = new THREE.Mesh(
@@ -214,7 +293,10 @@ export function createMuseumScene(container, { projects, identity }) {
   );
   rightWall.rotation.y = -Math.PI / 2;
   rightWall.position.set(CORRIDOR_X + CORRIDOR_HALF_W, CORRIDOR_H / 2, corridorCenterZ);
+  rightWall.receiveShadow = true;
   scene.add(rightWall);
+
+
 
   // Architectural Pillars placed STRICTLY between exhibit bays (zero overlap with frames)
   const pillarGeo = track(new THREE.BoxGeometry(0.42, CORRIDOR_H, 0.42));
@@ -223,7 +305,7 @@ export function createMuseumScene(container, { projects, identity }) {
 
   for (let i = 0; i <= projects.length + 2; i++) {
     const z = firstBayBoundary - i * EXHIBIT_Z_STEP;
-    if (z < CONTACT_Z + 2) break;
+    if (z < contactZ + 2) break;
 
     [-1, 1].forEach((side) => {
       const pillar = new THREE.Mesh(pillarGeo, pillarMat);
@@ -237,12 +319,12 @@ export function createMuseumScene(container, { projects, identity }) {
 
     // Recessed warm ceiling light fixture + PointLight centered in each bay
     const bayCenterZ = z - EXHIBIT_Z_STEP / 2;
-    if (bayCenterZ > CONTACT_Z) {
+    if (bayCenterZ > contactZ) {
       const lampBar = new THREE.Mesh(lampGeo, ceilingLampMat);
       lampBar.position.set(CORRIDOR_X, CORRIDOR_H - 0.04, bayCenterZ);
       scene.add(lampBar);
 
-      const bayLight = new THREE.PointLight(0xfef3c7, 14, 16, 1.4);
+      const bayLight = new THREE.PointLight(0xfef3c7, 14, 5, 1.4);
       bayLight.position.set(CORRIDOR_X, CORRIDOR_H - 0.35, bayCenterZ);
       scene.add(bayLight);
     }
@@ -298,7 +380,7 @@ export function createMuseumScene(container, { projects, identity }) {
     group.add(artMesh);
     exhibitMeshes.push(artMesh);
 
-    const spot = new THREE.SpotLight(0xfef3c7, 32, 13, Math.PI / 5, 0.55, 1.3);
+    const spot = new THREE.SpotLight(0xfef3c7, 32, 10, Math.PI / 5, 0.55, 1.3);
     spot.position.set(CORRIDOR_X - side * 1.1, CORRIDOR_H - 0.3, z);
     spot.target = artMesh;
     scene.add(spot);
@@ -321,12 +403,13 @@ export function createMuseumScene(container, { projects, identity }) {
     track(new THREE.PlaneGeometry(4.4, 2.3)),
     track(new THREE.MeshStandardMaterial({ map: archiveTex, roughness: 0.48 })),
   );
-  archiveWall.position.set(CORRIDOR_X + (CORRIDOR_HALF_W - 0.14), 2.15, ARCHIVE_Z);
-  archiveWall.rotation.y = -Math.PI / 2;
+  const archiveWallX = CORRIDOR_X + archiveSide * (CORRIDOR_HALF_W - 0.14);
+  archiveWall.position.set(archiveWallX, 2.15, archiveZ);
+  archiveWall.rotation.y = archiveSide === -1 ? Math.PI / 2 : -Math.PI / 2;
   scene.add(archiveWall);
 
   const archiveLight = new THREE.SpotLight(0xfde68a, 30, 13, Math.PI / 4.5, 0.55, 1.3);
-  archiveLight.position.set(CORRIDOR_X - 1.0, CORRIDOR_H - 0.3, ARCHIVE_Z);
+  archiveLight.position.set(CORRIDOR_X + archiveSide * 1.0, CORRIDOR_H - 0.3, archiveZ);
   archiveLight.target = archiveWall;
   scene.add(archiveLight);
 
@@ -345,11 +428,11 @@ export function createMuseumScene(container, { projects, identity }) {
     track(new THREE.PlaneGeometry(6.2, 3.1)),
     track(new THREE.MeshStandardMaterial({ map: exitTex, roughness: 0.48 })),
   );
-  exitWall.position.set(CORRIDOR_X, 2.2, CONTACT_Z);
+  exitWall.position.set(CORRIDOR_X, 2.2, contactZ);
   scene.add(exitWall);
 
   const exitLight = new THREE.PointLight(0xfde68a, 24, 16);
-  exitLight.position.set(CORRIDOR_X, 4.2, CONTACT_Z + 3.2);
+  exitLight.position.set(CORRIDOR_X, 4.2, contactZ + 3.2);
   scene.add(exitLight);
 
   const resize = (w, h) => {

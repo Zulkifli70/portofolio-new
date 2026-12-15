@@ -24,46 +24,47 @@ export function createCameraRig({
   const corridorEntryCam = new THREE.Vector3(CORRIDOR_X - 1.2, EYE_Y, 0.2);
   const corridorEntryLook = new THREE.Vector3(CORRIDOR_X, EYE_Y, -9.5);
 
-  const camPoints = [
-    new THREE.Vector3(...lobby.camPos),
-    corridorEntryCam,
-    ...stations.slice(1).map((s) => new THREE.Vector3(...s.camPos)),
-  ];
+  const camPoints = [new THREE.Vector3(...lobby.camPos), corridorEntryCam];
+  const lookPoints = [new THREE.Vector3(...lobby.lookAt), corridorEntryLook];
+  const stationControlPoints = new Map([[0, 0]]);
 
-  const lookPoints = [
-    new THREE.Vector3(...lobby.lookAt),
-    corridorEntryLook,
-    ...stations.slice(1).map((s) => new THREE.Vector3(...s.lookAt)),
-  ];
+  stations.slice(1).forEach((station, stationIdx) => {
+    const stationIndex = stationIdx + 1;
+    const stationCam = new THREE.Vector3(...station.camPos);
+    const stationLook = new THREE.Vector3(...station.lookAt);
+    const isExhibit = station.kind === "exhibit";
+
+    if (isExhibit) {
+      const beforeZ = stationCam.z + 2.4;
+      camPoints.push(
+        new THREE.Vector3(CORRIDOR_X, EYE_Y, beforeZ),
+        stationCam,
+      );
+      lookPoints.push(
+        new THREE.Vector3(CORRIDOR_X, EYE_Y, beforeZ - 5),
+        stationLook,
+      );
+    } else {
+      camPoints.push(stationCam);
+      lookPoints.push(stationLook);
+    }
+
+    stationControlPoints.set(stationIndex, camPoints.length - 1);
+
+    if (isExhibit) {
+      const afterZ = stationCam.z - 2.4;
+      camPoints.push(new THREE.Vector3(CORRIDOR_X, EYE_Y, afterZ));
+      lookPoints.push(new THREE.Vector3(CORRIDOR_X, EYE_Y, afterZ - 5));
+    }
+  });
 
   const camCurve = new THREE.CatmullRomCurve3(camPoints, false, "catmullrom", 0.35);
   const lookCurve = new THREE.CatmullRomCurve3(lookPoints, false, "catmullrom", 0.35);
 
-  // Compute exact arc-length progress `u` (0..1) for each station so HUD & camera stay 100% synced
-  const sampleCount = 1200;
-  const sampledPoints = Array.from({ length: sampleCount + 1 }, (_, i) =>
-    camCurve.getPointAt(i / sampleCount),
-  );
+  // Both curves share control-point indices. Use the same Catmull-Rom parameter
+  // for position and look direction so every station lands on its matching aim.
   stations.forEach((station, idx) => {
-    if (idx === 0) {
-      station.progress = 0;
-      return;
-    }
-    if (idx === stations.length - 1) {
-      station.progress = 1;
-      return;
-    }
-    const targetVec = new THREE.Vector3(...station.camPos);
-    let bestU = 0;
-    let bestDist = Infinity;
-    for (let i = 0; i <= sampleCount; i++) {
-      const d = sampledPoints[i].distanceToSquared(targetVec);
-      if (d < bestDist) {
-        bestDist = d;
-        bestU = i / sampleCount;
-      }
-    }
-    station.progress = bestU;
+    station.progress = stationControlPoints.get(idx) / (camPoints.length - 1);
   });
 
   const animState = { progress: 0, zoomOffset: 0 };
@@ -100,7 +101,7 @@ export function createCameraRig({
       trigger: scrollContainer,
       start: "top top",
       end: "bottom bottom",
-      scrub: 1.15,
+      scrub: 0.9,
     },
   });
 
@@ -155,8 +156,8 @@ export function createCameraRig({
     currentMouse.y += (targetMouse.y - currentMouse.y) * 0.06;
 
     const p = Math.max(0, Math.min(1, animState.progress));
-    camCurve.getPointAt(p, tempCam);
-    lookCurve.getPointAt(p, tempLook);
+    camCurve.getPoint(p, tempCam);
+    lookCurve.getPoint(p, tempLook);
 
     // Subtle inspect zoom-in when a project modal opens
     if (animState.zoomOffset > 0.001) {
@@ -165,18 +166,23 @@ export function createCameraRig({
     }
 
     // Gentle museum head-turn parallax
+    const stationIdx = findNearestStation(p);
+    const station = stations[stationIdx];
+    const stationDistance = Math.abs(station.progress - p);
+    // Keep the artwork centered at stops; fade the head-turn effect between them.
+    const parallax = THREE.MathUtils.smoothstep(stationDistance, 0.015, 0.09);
     camera.position.set(
-      tempCam.x + currentMouse.x * 0.14,
-      tempCam.y + currentMouse.y * 0.08,
+      tempCam.x + currentMouse.x * 0.14 * parallax,
+      tempCam.y + currentMouse.y * 0.08 * parallax,
       tempCam.z,
     );
     camera.lookAt(
-      tempLook.x + currentMouse.x * 0.32,
-      tempLook.y + currentMouse.y * 0.18,
+      tempLook.x + currentMouse.x * 0.32 * parallax,
+      tempLook.y + currentMouse.y * 0.18 * parallax,
       tempLook.z,
     );
 
-    const nearest = findNearestStation(p);
+    const nearest = stationIdx;
     if (nearest !== lastStationIdx) {
       lastStationIdx = nearest;
       onStationChange?.(nearest, stations[nearest]);
@@ -200,10 +206,11 @@ export function createCameraRig({
     );
     const y = target.progress * maxScroll;
     if (lenis) {
-      lenis.scrollTo(y, { duration: 1.4 });
+      lenis.scrollTo(y, { duration: 3.8 });
     } else {
       window.scrollTo({ top: y, behavior: "smooth" });
     }
+    gsap.to(animState, { zoomOffset: 0, duration: 0.5, ease: "power3.out" });
   };
 
   const dispose = () => {
