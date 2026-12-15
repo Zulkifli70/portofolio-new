@@ -32,9 +32,9 @@ export default function MuseumHUD({
   return (
     <div className="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between text-stone-100">
       {/* Top Gallery Bar */}
-      <header className="pointer-events-auto flex items-center justify-between px-4 sm:px-6 py-3 border-b border-white/10 bg-[#08080b]/60 backdrop-blur-md">
+      <header className="pointer-events-auto flex items-center justify-between px-4 sm:px-6 py-3 border-b border-white/10 bg-[#08080b]/85">
         <div className="flex items-center gap-2.5">
-          <span className="w-2 h-2 rounded-full bg-amber-400" />
+          <span className="w-2 h-2 rounded-full bg-[#b7791f]" />
           <span
             className="text-xs sm:text-sm font-bold tracking-widest uppercase"
             style={{ fontFamily: "var(--font-ui)" }}
@@ -43,13 +43,13 @@ export default function MuseumHUD({
           </span>
         </div>
         <div className="flex items-center gap-3 text-xs font-mono">
-          <span className="text-amber-300">{station.label}</span>
+          <span className="text-[#d6a24a]">{station.label}</span>
           <div className="hidden sm:flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => onJumpStation(Math.max(0, activeStationIdx - 1))}
               disabled={activeStationIdx === 0}
-              className="px-2 py-1 rounded border border-stone-700 text-stone-300 hover:text-white disabled:opacity-35 transition cursor-pointer"
+              className="min-w-11 min-h-11 px-2 py-1 rounded border border-stone-700 text-stone-300 hover:border-[#b7791f] hover:text-[#d6a24a] disabled:opacity-35 transition cursor-pointer"
             >
               ←
             </button>
@@ -59,7 +59,7 @@ export default function MuseumHUD({
                 onJumpStation(Math.min(stations.length - 1, activeStationIdx + 1))
               }
               disabled={activeStationIdx === stations.length - 1}
-              className="px-2 py-1 rounded border border-stone-700 text-stone-300 hover:text-white disabled:opacity-35 transition cursor-pointer"
+              className="min-w-11 min-h-11 px-2 py-1 rounded border border-stone-700 text-stone-300 hover:border-[#b7791f] hover:text-[#d6a24a] disabled:opacity-35 transition cursor-pointer"
             >
               →
             </button>
@@ -69,7 +69,7 @@ export default function MuseumHUD({
 
       {/* Raycast Hover Prompt */}
       {hoveredProject && (
-        <div className="self-center px-3.5 py-1.5 rounded-full border border-amber-400/50 bg-[#0c0c10]/85 backdrop-blur-md text-xs font-mono text-amber-300 shadow-lg">
+        <div className="self-center px-3.5 py-1.5 rounded border border-[#b7791f]/50 bg-[#101116] text-xs font-mono text-[#d6a24a]">
           Click frame to inspect: {hoveredProject.name}
         </div>
       )}
@@ -78,11 +78,11 @@ export default function MuseumHUD({
       <div className="flex flex-col gap-3">
         <div className="px-4 sm:px-6 flex justify-start">
           {isLobby ? (
-            <div className="pointer-events-auto inline-flex items-center gap-3 rounded-xl border border-stone-700/80 bg-[#0d0d11]/80 backdrop-blur-md px-3.5 py-2.5 shadow-2xl">
+            <div className="pointer-events-auto inline-flex items-center gap-3 rounded border border-stone-700/80 bg-[#101116] px-3.5 py-2.5">
               <button
                 type="button"
                 onClick={() => onJumpStation(1)}
-                className="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-amber-400 text-stone-950 hover:bg-amber-300 transition cursor-pointer"
+                className="min-h-11 px-3.5 py-2 rounded text-sm font-semibold bg-[#b7791f] text-white hover:bg-[#9a5b13] transition cursor-pointer"
               >
                 Masuk Galeri →
               </button>
@@ -91,9 +91,9 @@ export default function MuseumHUD({
               </span>
             </div>
           ) : (
-            <div className="pointer-events-auto w-full max-w-md rounded-xl border border-stone-700/80 bg-[#0d0d11]/85 backdrop-blur-md p-4 shadow-2xl space-y-2.5">
+            <div className="pointer-events-auto w-full max-w-md rounded border border-stone-700/80 bg-[#101116]/95 p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-mono tracking-widest text-amber-400 uppercase">
+                <span className="text-xs font-mono tracking-widest text-[#b7791f] uppercase">
                   {station.tag}
                 </span>
                 <span className="text-xs font-mono text-stone-400">
@@ -102,13 +102,13 @@ export default function MuseumHUD({
               </div>
 
               <h2
-                className="text-lg sm:text-xl font-bold text-white leading-snug"
+                className="text-xl sm:text-2xl font-bold text-white leading-snug"
                 style={{ fontFamily: "var(--font-display)" }}
               >
                 {station.title}
               </h2>
 
-              <p className="text-xs text-stone-300 leading-relaxed">
+              <p className="text-sm text-stone-300 leading-relaxed max-w-prose">
                 {station.description}
               </p>
 
@@ -118,7 +118,7 @@ export default function MuseumHUD({
                   <button
                     type="button"
                     onClick={() => onInspectProject(station.project)}
-                    className="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-amber-400 text-stone-950 hover:bg-amber-300 transition cursor-pointer"
+                    className="min-h-11 px-3.5 py-2 rounded text-sm font-semibold bg-[#b7791f] text-white hover:bg-[#9a5b13] transition cursor-pointer"
                   >
                     Inspect Work
                   </button>
@@ -150,7 +150,7 @@ export default function MuseumHUD({
                       >
                         <svg
                           viewBox="0 0 24 24"
-                          className="w-3 h-3 fill-amber-400 shrink-0"
+                          className="w-3 h-3 fill-[#b7791f] shrink-0"
                           aria-hidden="true"
                         >
                           <path d={tech.path} />
@@ -167,7 +167,7 @@ export default function MuseumHUD({
                   <button
                     type="button"
                     onClick={handleCopyEmail}
-                    className="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-amber-400 text-stone-950 hover:bg-amber-300 transition cursor-pointer"
+                    className="min-h-11 px-3.5 py-2 rounded text-sm font-semibold bg-[#b7791f] text-white hover:bg-[#9a5b13] transition cursor-pointer"
                   >
                     {copied ? "✓ Email Copied" : "Copy Email"}
                   </button>
@@ -175,7 +175,7 @@ export default function MuseumHUD({
                     href={contact.github}
                     target="_blank"
                     rel="noreferrer"
-                    className="px-3 py-1.5 rounded-md text-xs border border-stone-700 text-stone-200 hover:bg-stone-800 transition"
+                    className="min-h-11 px-3 py-2 rounded text-sm border border-stone-700 text-stone-200 hover:border-[#b7791f] hover:bg-stone-800 transition"
                   >
                     GitHub ↗
                   </a>
@@ -183,14 +183,14 @@ export default function MuseumHUD({
                     href={contact.linkedin}
                     target="_blank"
                     rel="noreferrer"
-                    className="px-3 py-1.5 rounded-md text-xs border border-stone-700 text-stone-200 hover:bg-stone-800 transition"
+                    className="min-h-11 px-3 py-2 rounded text-sm border border-stone-700 text-stone-200 hover:border-[#b7791f] hover:bg-stone-800 transition"
                   >
                     LinkedIn ↗
                   </a>
                   <button
                     type="button"
                     onClick={() => onJumpStation(0)}
-                    className="px-3 py-1.5 rounded-md text-xs text-stone-400 hover:text-white transition cursor-pointer"
+                    className="min-h-11 px-3 py-2 rounded text-sm text-stone-400 hover:text-white transition cursor-pointer"
                   >
                     ↺ Lobby
                   </button>
@@ -203,7 +203,7 @@ export default function MuseumHUD({
         {/* Bottom Station Quick-Jump Strip */}
         <nav
           aria-label="Gallery stations"
-          className="pointer-events-auto px-4 sm:px-6 py-2.5 border-t border-white/10 bg-[#08080b]/80 backdrop-blur-md flex items-center justify-between gap-3"
+          className="pointer-events-auto px-4 sm:px-6 py-2.5 border-t border-white/10 bg-[#08080b]/90 flex items-center justify-between gap-3"
         >
           <div className="flex items-center gap-1.5 overflow-x-auto">
             {stations.map((s, idx) => {
@@ -220,11 +220,13 @@ export default function MuseumHUD({
                 <button
                   key={s.id}
                   type="button"
+                  aria-label={`Go to ${s.label}`}
+                  aria-current={active ? "step" : undefined}
                   onClick={() => onJumpStation(idx)}
-                  className={`px-2.5 py-1 rounded text-xs font-mono transition shrink-0 cursor-pointer ${
+                  className={`min-h-11 min-w-11 px-3 rounded text-xs font-mono transition shrink-0 cursor-pointer ${
                     active
-                      ? "bg-amber-400 text-stone-950 font-semibold"
-                      : "bg-white/10 text-stone-300 hover:bg-white/20"
+                      ? "bg-[#b7791f] text-white font-semibold"
+                      : "bg-white/10 text-stone-300 hover:bg-white/15 hover:text-white"
                   }`}
                 >
                   {shortLabel}

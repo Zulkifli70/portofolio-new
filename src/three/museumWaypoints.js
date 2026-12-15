@@ -42,8 +42,9 @@ export function buildMuseumStations(projects) {
       project,
       side,
       framePos: [wallX, 2.15, z],
-      // Step toward the selected wall while keeping enough distance to frame it.
-      camPos: [CORRIDOR_X + side * 1.8, EYE_Y, z],
+      // Face the selected wall from the corridor with enough distance to show
+      // the full frame and leave breathing room around the artwork.
+      camPos: [CORRIDOR_X + side * 0.25, EYE_Y, z],
       lookAt: [wallX, 2.05, z],
       progress: 0,
     };

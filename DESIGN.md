@@ -1,6 +1,6 @@
 ---
 name: Zulkifli Firdausi Portfolio
-description: A monochrome, motion-led print portfolio for a frontend developer and UI/UX designer.
+description: A dark, motion-led 3D museum portfolio for a frontend developer and UI/UX designer.
 colors:
   paper: "#ededed"
   card: "#f5f5f5"
@@ -9,6 +9,11 @@ colors:
   muted: "#5f5f5f"
   line: "#7f7f7f"
   line-strong: "#5f5f5f"
+  museum-bg: "#08080b"
+  museum-panel: "#101116"
+  accent: "#b7791f"
+  accent-strong: "#b7791f"
+  accent-hover: "#9a5b13"
 typography:
   display:
     fontFamily: "Syne, system-ui, sans-serif"
@@ -105,42 +110,45 @@ components:
 
 # Design System: Zulkifli Firdausi Portfolio
 
+> Active product direction: Dark Museum. The earlier Ink-and-Paper notes below describe a retired portfolio direction; the 3D museum interface and its gold wayfinding accent are current.
+
 ## Overview
 
-**Creative North Star: "The Ink-and-Paper Gallery"**
+**Creative North Star: "The Night Museum"**
 
-The portfolio behaves like a printed portfolio sheet: one gray paper field, graphite ink, hairline rules, and work framed and hung with generous air. Nothing is tinted and nothing floats on a shadow. Separation comes from hairlines, a single tonal step, inversion, and scale. The giant Syne wordmark supplies the poster voice, Neuton supplies the book voice, and Space Grotesk handles the small printed labels. The interface stays achromatic so project screenshots and technology logos carry all of the color.
+The portfolio is a dark 3D gallery. Near-black surrounds, quiet charcoal panels, and precise gold wayfinding make the work feel like exhibits in a night museum. Warm gold is reserved for the active station, waypoint labels, focus states, and primary actions; project imagery remains the broad source of color. Syne gives exhibit titles a distinctive voice, and Space Grotesk keeps navigation and small interface copy clear.
 
-Motion is the tactility of the paper. A pixel-grid wipe turns pages, a project card physically becomes its detail view, and the tech stack can be flicked like loose tiles. The grammar is mechanical and controlled: power2/power3 easing, no bounce, no decorative loop. The shell itself never scrolls as a page; each view is a plate in a fixed frame with its own inner scroll, so the identity header, dock, and site mark stay put.
+Motion provides spatial orientation through the museum corridor and project inspection. Camera movement and modal transitions remain controlled, with reduced-motion support preserving all portfolio content and actions.
 
 **Key Characteristics:**
-- Achromatic chrome: newsprint gray, graphite ink, pencil hairlines. No accent hue.
-- Poster-scale display type against book-scale reading type, with no mid-size hero in between.
-- Flat surfaces at rest and on hover; depth is tonal and linear, never shadowed.
-- A single 4px corner radius on every rectangle; circles only for the tech bubbles.
-- Fixed app shell with per-view scrolling and safe-area-aware edges.
-- Signature motion: pixel wipe, FLIP modal, proximity-scaled gallery, inertia drag.
+- Dark gallery chrome with warm-gold wayfinding and neutral reading text.
+- Syne exhibit titles with Space Grotesk navigation, metadata, and descriptions.
+- Compact charcoal waypoint panels with a clear title, readable description, and grouped actions.
+- Compact rectangular controls; gold fill marks primary actions, gold text marks active location.
+- Fixed HUD with a top status bar, waypoint panel, and bottom station navigation.
+- Signature interaction: a scroll-driven camera route through the exhibit corridor.
 - Reduced-motion support is part of the product, not an enhancement.
 
 ## Colors
 
-A strictly neutral ink-on-paper palette; the only chroma on screen belongs to project imagery and technology marks.
+The dark museum palette uses a restrained gold accent for navigation and actions.
 
 ### Primary
-- **Graphite Ink** (#262626): display and headline type, primary button fill, active dock label, contact underlines, and the loading wordmark. It is the single voice of emphasis.
-- **Transition Ink** (#171614): the page-transition grid fill only. Slightly deeper than Graphite Ink so the wipe reads as a solid plate before the new page appears.
+- **Museum Night** (#08080b): the full-screen gallery field.
+- **Exhibit Charcoal** (#101116): waypoint card and exhibit surfaces.
+- **Gallery Gold** (#b7791f): station indicator, waypoint label, selected details, and focus outline.
+- **Action Gold** (#b7791f): primary action fill with white text; hover shifts to #9a5b13.
 
 ### Neutral
-- **Newsprint Gray** (#ededed): the page field behind every view, the loading screen, the modal surface, and the text color on inverted controls.
-- **Soft Paper** (#f5f5f5): dock, project cards, image frames, tech bubbles, and small utility buttons; one step lighter than the page so surfaces separate without a border alone.
-- **Faded Graphite** (#5f5f5f): secondary copy, metadata, labels, placeholder arrows, and the stronger hairline variant. Never used for primary reading text.
-- **Pencil Rule** (#7f7f7f): 1px hairlines on cards, chips, dock, image frames, and dividers.
-- **Faded Graphite** also supplies the primary button's hover fill, so even hover stays inside the neutral ramp.
+- **Near-black** (#08080b): background and navigation chrome.
+- **Charcoal** (#101116): panels; stone-800 / stone-700 distinguish tags and borders.
+- **Warm white** (#f5f5f4): titles and primary copy.
+- **Muted gray** (#a8a9b1): supporting copy, metadata, and inactive controls.
 
 ### Named Rules
-**The No Chroma Rule.** The interface holds zero hue. Color enters only through project screenshots and technology logos, never through chrome, states, or focus rings.
+**The Wayfinding Accent Rule.** Blue identifies active location, focus, and primary action. It does not color paragraphs or every decorative element.
 
-**The Inversion Rule.** Interactive emphasis inverts ink and paper, or shifts exactly one tonal step. It never tints, glows, or adds a colored accent.
+**The Contrast Rule.** Primary gold buttons use white text. Neutral copy stays neutral, and visible keyboard focus uses the same gallery gold.
 
 ## Typography
 
@@ -238,25 +246,16 @@ None implemented. There are no form fields in the product; the only input-like a
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep the interface achromatic; let screenshots and logos be the only color.
-- **Do** separate surfaces with 1px hairlines or the Newsprint Gray → Soft Paper step.
-- **Do** use the 4px radius on every rectangle and reserve 50% for circles.
-- **Do** set display type at poster scale (8–11vw) and reading type at 0.95–1.3rem.
-- **Do** use Syne for names and titles, Neuton for sentences, Space Grotesk for labels and UI.
-- **Do** uppercase micro-labels with 0.04–0.12em tracking.
-- **Do** invert ink and paper for hover emphasis.
-- **Do** keep the shell fixed and scroll inside the view.
-- **Do** keep interactive targets at least 44px tall and focus outlines visible.
-- **Do** respect `prefers-reduced-motion` by removing wipes, gallery scaling, FLIP, and inertia while keeping all content reachable.
-- **Do** pad fixed edges with `env(safe-area-inset-*)`.
+- **Do** reserve gold for wayfinding, focus, and primary actions.
+- **Do** pair primary gold fills with white text.
+- **Do** use Syne for exhibit titles and Space Grotesk for navigation and UI copy.
+- **Do** keep waypoint descriptions at readable size with relaxed line height.
+- **Do** keep controls at least 44px tall and preserve visible focus outlines.
+- **Do** respect `prefers-reduced-motion` while keeping all portfolio content and actions reachable.
 
 ### Don't:
-- **Don't** add shadows, glows, gradients, or glass. The only gradient is the 22% black photo scrim.
-- **Don't** add an accent color, tinted state, or colored focus ring.
-- **Don't** use pill or large soft radii, or rounded SaaS-style cards.
-- **Don't** introduce a mid-size display headline between roughly 2.5rem and 8vw.
-- **Don't** promote Fraunces beyond the loading outline wordmark.
+- **Don't** use gold for long-form copy or apply it to every control.
+- **Don't** mix gold with a competing blue accent.
+- **Don't** use oversized pill-shaped panels or large shadows for routine separation.
+- **Don't** shrink waypoint descriptions to microcopy size.
 - **Don't** animate filter, blur, or drop-shadow per frame; animate transform and opacity only.
-- **Don't** make the document body scroll or let the chrome scroll away.
-- **Don't** use decorative iconography; the vocabulary is line arrows, check, copy, and close.
-- **Don't** drop body text below 0.95rem or labels below 0.65rem.

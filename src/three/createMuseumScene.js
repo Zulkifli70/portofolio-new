@@ -356,12 +356,12 @@ export function createMuseumScene(container, { projects, identity }) {
     const frameMesh = new THREE.Mesh(frameGeo, pillarMat);
     group.add(frameMesh);
 
-    const brassTrim = new THREE.Mesh(
+    const exhibitTrim = new THREE.Mesh(
       track(new THREE.BoxGeometry(3.84, 2.39, 0.04)),
       brassMat,
     );
-    brassTrim.position.z = 0.02;
-    group.add(brassTrim);
+    exhibitTrim.position.z = 0.02;
+    group.add(exhibitTrim);
 
     const tex = track(loader.load(project.image));
     tex.colorSpace = THREE.SRGBColorSpace;
